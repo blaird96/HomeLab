@@ -1,0 +1,99 @@
+# homelab-infra inventory — the single source of truth for addresses.
+# Every other file in this repo uses these values. Change them here first.
+
+domain: home.arpa
+timezone: America/New_York
+
+# Address convention: 10.10.<VLAN>.0/24, gateway .1 (OPNsense),
+# static devices .2-.99, DHCP pool .100-.199, .200-.254 reserved.
+# MGMT rides UNTAGGED on the switch (switch VLAN 1) because TP-Link Easy
+# Smart switches keep their own web UI on VLAN 1. Its subnet is still
+# 10.10.10.0/24 so the "VLAN number in the address" rule holds for humans.
+networks:
+  - name: MGMT
+    switch_vlan: 1          # untagged / native
+    subnet: 10.10.10.0/24
+    gateway: 10.10.10.1
+    dhcp: [10.10.10.100, 10.10.10.199]
+    purpose: Firewall, switch, Proxmox host, monitoring. Admin only.
+  - name: TRUSTED
+    switch_vlan: 20
+    subnet: 10.10.20.0/24
+    gateway: 10.10.20.1
+    dhcp: [10.10.20.100, 10.10.20.199]
+    purpose: Household devices, wall drops, Wi-Fi.
+  - name: LAB
+    switch_vlan: 30
+    subnet: 10.10.30.0/24
+    gateway: 10.10.30.1
+    dhcp: [10.10.30.100, 10.10.30.199]
+    purpose: Self-hosted apps (Praxis, Palimpsest, Postgres).
+  - name: AGENTS
+    switch_vlan: 40
+    subnet: 10.10.40.0/24
+    gateway: 10.10.40.1
+    dhcp: [10.10.40.100, 10.10.40.199]
+    purpose: AgentHub VM. Internet only; blocked from every other network.
+  - name: IOT
+    switch_vlan: 50
+    subnet: 10.10.50.0/24
+    gateway: 10.10.50.1
+    dhcp: [10.10.50.100, 10.10.50.199]
+    purpose: Wired smart devices. Internet only.
+  - name: WIREGUARD
+    switch_vlan: null       # virtual, lives on OPNsense only
+    subnet: 10.10.99.0/24
+    gateway: 10.10.99.1
+    purpose: Remote access from phone and laptop.
+
+hosts:
+  - name: fw01
+    role: OPNsense firewall
+    hardware: Beelink Mini S13 (N150, 2x 2.5GbE)
+    ip: 10.10.10.1          # also .1 on every VLAN
+    nics: {wan: igc0, lan: igc1}   # confirm names at install; Realtek shows re0/re1
+  - name: sw01
+    role: Switch
+    hardware: TP-Link TL-SG116E
+    ip: 10.10.10.2
+  - name: pve01
+    role: Proxmox VE host
+    hardware: Lenovo M920q (i7-9700T, 32 GB, 1 TB NVMe)
+    ip: 10.10.10.10
+    nic: eno1               # confirm with `ip link` after install
+  - name: monitor
+    role: LXC 111, Uptime Kuma
+    ip: 10.10.10.11
+  - name: ap01
+    role: Verizon router repurposed as Wi-Fi access point
+    ip: 10.10.20.2
+  - name: apps
+    role: LXC 110, Docker host for self-hosted apps
+    ip: 10.10.30.10
+  - name: agenthub
+    role: VM 200, Ubuntu 24.04 with pwsh 7 and AI CLIs
+    ip: 10.10.40.10
+
+guests:
+  - {id: 110, name: apps,     type: lxc, cores: 2, memory_mb: 6144, disk_gb: 100, network: LAB}
+  - {id: 111, name: monitor,  type: lxc, cores: 1, memory_mb: 2048, disk_gb: 16,  network: MGMT}
+  - {id: 200, name: agenthub, type: vm,  cores: 4, memory_mb: 8192, disk_gb: 80,  network: AGENTS}
+
+# TL-SG116E port plan. "U" = untagged member (and PVID), "T" = tagged member.
+switch_ports:
+  1:  {to: fw01 igc1 (LAN),  untagged: 1,  tagged: [20, 30, 40, 50]}
+  2:  {to: pve01 eno1,       untagged: 1,  tagged: [20, 30, 40, 50]}
+  3:  {to: wall drop D1,     untagged: 20}
+  4:  {to: wall drop D2,     untagged: 20}
+  5:  {to: wall drop D3,     untagged: 20}
+  6:  {to: wall drop D4,     untagged: 20}
+  7:  {to: wall drop D5,     untagged: 20}
+  8:  {to: wall drop D6,     untagged: 20}
+  9:  {to: spare,            untagged: 20}
+  10: {to: spare,            untagged: 20}
+  11: {to: spare,            untagged: 20}
+  12: {to: spare,            untagged: 20}
+  13: {to: spare (IoT),      untagged: 50}
+  14: {to: spare (IoT),      untagged: 50}
+  15: {to: spare (Lab),      untagged: 30}
+  16: {to: admin laptop port, untagged: 1}

@@ -1,0 +1,11 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Files that run on Linux (Proxmox, OPNsense, VMs) must keep LF line endings,
+# even when checked out on Windows; CRLF breaks bash and config parsers.
+*.sh        text eol=lf
+*.yaml      text eol=lf
+*.yml       text eol=lf
+*.conf      text eol=lf
+*.users     text eol=lf
+interfaces  text eol=lf

@@ -1,0 +1,35 @@
+#cloud-config
+# cloud-init user data for VM 200 "agenthub" (Ubuntu 24.04).
+# Network settings come from Proxmox (qm set --ipconfig0), not this file.
+hostname: agenthub
+fqdn: agenthub.home.arpa
+manage_etc_hosts: true
+timezone: America/New_York
+
+users:
+  - name: brendan
+    gecos: Brendan
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - REPLACE_WITH_YOUR_PUBLIC_KEY
+
+ssh_pwauth: false
+disable_root: true
+
+package_update: true
+package_upgrade: true
+packages:
+  - qemu-guest-agent
+  - git
+  - curl
+  - wget
+  - jq
+  - unzip
+  - ca-certificates
+  - tmux
+
+runcmd:
+  - systemctl enable --now qemu-guest-agent

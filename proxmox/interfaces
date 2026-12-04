@@ -1,0 +1,22 @@
+# /etc/network/interfaces for pve01 (Proxmox VE 9)
+# Management IP sits on the untagged MGMT network (switch VLAN 1).
+# vmbr0 is VLAN-aware, so each guest just sets a VLAN tag (30, 40, ...).
+# Confirm the NIC name with `ip link` and replace eno1 if it differs.
+# Apply with: ifreload -a   (do this from the local console, not over SSH)
+
+auto lo
+iface lo inet loopback
+
+iface eno1 inet manual
+
+auto vmbr0
+iface vmbr0 inet static
+	address 10.10.10.10/24
+	gateway 10.10.10.1
+	bridge-ports eno1
+	bridge-stp off
+	bridge-fd 0
+	bridge-vlan-aware yes
+	bridge-vids 2-4094
+
+source /etc/network/interfaces.d/*

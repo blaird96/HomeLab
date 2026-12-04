@@ -1,0 +1,16 @@
+# Never commit secrets or machine-specific state
+*.key
+*.pem
+*.p12
+*.ovpn
+*secret*
+*.env
+.env*
+id_*
+!id_*.pub
+wg*.conf
+config-*.xml          # OPNsense backups contain password hashes and keys
+*.iso
+*.img
+*.img.bz2
+.DS_Store

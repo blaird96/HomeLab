@@ -1,0 +1,8 @@
+# /etc/nut/upsd.users — replace both CHANGE_ME values. Never commit real passwords.
+[upsmon_local]
+	password = CHANGE_ME
+	upsmon primary
+
+[opnsense]
+	password = CHANGE_ME
+	upsmon secondary
