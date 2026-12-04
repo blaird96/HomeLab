@@ -1,4 +1,4 @@
-# homelab-infra
+# HomeLab
 
 Configuration and setup scripts for the home lab: OPNsense firewall, TP-Link
 switch VLANs, a Proxmox VE host, and its guests (apps, monitoring, AgentHub).

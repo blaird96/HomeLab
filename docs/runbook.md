@@ -178,8 +178,8 @@ Staging setup: S13 **port 1 (WAN)** → a Verizon router LAN port. S13 **port 2 
 3. **First login:** `https://10.10.10.10:8006`, user `root`, realm PAM.
 4. **Post-install script** (from the repo):
    ```bash
-   # scp -r homelab-infra root@10.10.10.10:/root/   (from your laptop)
-   # bash /root/homelab-infra/proxmox/post-install.sh
+   # scp -r HomeLab root@10.10.10.10:/root/   (from your laptop)
+   # bash /root/HomeLab/proxmox/post-install.sh
    # reboot
    ```
    Disables the paid repos, enables the free one, updates, caps ZFS ARC at 4 GiB,
@@ -197,11 +197,11 @@ Staging setup: S13 **port 1 (WAN)** → a Verizon router LAN port. S13 **port 2 
 
 1. **SSH key for containers:** copy your laptop's public key to pve01:
    `ssh-copy-id root@10.10.10.10` (it lands in `/root/.ssh/authorized_keys`).
-2. **Containers:** `# bash /root/homelab-infra/guests/create-lxc.sh`
+2. **Containers:** `# bash /root/HomeLab/guests/create-lxc.sh`
    - CT 110 **apps** (LAB, 10.10.30.10): Debian 13 + Docker.
    - CT 111 **monitor** (MGMT, 10.10.10.11): Uptime Kuma on port 3001.
 3. **AgentHub VM:** with your key pasted into `user-data.yaml`:
-   `# bash /root/homelab-infra/guests/agenthub/create-vm.sh`
+   `# bash /root/HomeLab/guests/agenthub/create-vm.sh`
    - Ubuntu 24.04 cloud image, VLAN 40, 10.10.40.10, 4 vCPU / 8 GB / 80 GB.
 4. **CLIs inside the VM** (from your laptop):
    ```bash

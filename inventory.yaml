@@ -1,4 +1,4 @@
-# homelab-infra inventory — the single source of truth for addresses.
+# HomeLab inventory — the single source of truth for addresses.
 # Every other file in this repo uses these values. Change them here first.
 
 domain: home.arpa
