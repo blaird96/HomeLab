@@ -60,7 +60,7 @@ hosts:
     role: Proxmox VE host
     hardware: Lenovo M920q (i7-9700T, 32 GB, 1 TB NVMe)
     ip: 10.10.10.10
-    nic: eno1               # confirm with `ip link` after install
+    nic: nic0               # Proxmox 9 pinned name (confirmed with `ip link`)
   - name: monitor
     role: LXC 111, Uptime Kuma
     ip: 10.10.10.11
@@ -82,7 +82,7 @@ guests:
 # TL-SG116E port plan. "U" = untagged member (and PVID), "T" = tagged member.
 switch_ports:
   1:  {to: fw01 igc1 (LAN),  untagged: 1,  tagged: [20, 30, 40, 50]}
-  2:  {to: pve01 eno1,       untagged: 1,  tagged: [20, 30, 40, 50]}
+  2:  {to: pve01 nic0,       untagged: 1,  tagged: [20, 30, 40, 50]}
   3:  {to: wall drop D1,     untagged: 20}
   4:  {to: wall drop D2,     untagged: 20}
   5:  {to: wall drop D3,     untagged: 20}

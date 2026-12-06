@@ -9,7 +9,8 @@
 id_*
 !id_*.pub
 wg*.conf
-config-*.xml          # OPNsense backups contain password hashes and keys
+# OPNsense backups contain password hashes and keys
+config-*.xml
 *.iso
 *.img
 *.img.bz2
