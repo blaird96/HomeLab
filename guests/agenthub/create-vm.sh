@@ -7,7 +7,7 @@ set -euo pipefail
 
 VMID=200
 NAME=agenthub
-STORAGE="${STORAGE:-local-zfs}"
+STORAGE="${STORAGE:-local-lvm}"
 IMG_URL="https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
 IMG="/var/lib/vz/template/noble-server-cloudimg-amd64.img"
 SNIPPET="/var/lib/vz/snippets/agenthub-user-data.yaml"

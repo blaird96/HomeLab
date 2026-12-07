@@ -3,10 +3,10 @@
 #   110 apps     LAB  (VLAN 30)  10.10.30.10  Docker host for self-hosted apps
 #   111 monitor  MGMT (untagged) 10.10.10.11  Uptime Kuma
 # Run as root on pve01: bash create-lxc.sh
-# Set STORAGE=local-lvm if you installed Proxmox on ext4 instead of ZFS.
+# pve01 was installed on ext4/LVM. Set STORAGE=local-zfs on a ZFS install.
 set -euo pipefail
 
-STORAGE="${STORAGE:-local-zfs}"
+STORAGE="${STORAGE:-local-lvm}"
 DOMAIN="home.arpa"
 SSH_KEYS="${SSH_KEYS:-/root/.ssh/authorized_keys}"   # your public key(s); see runbook Stage 3
 
@@ -15,7 +15,7 @@ SSH_KEYS="${SSH_KEYS:-/root/.ssh/authorized_keys}"   # your public key(s); see r
 
 echo "== Fetching the newest Debian 13 template"
 pveam update >/dev/null
-TEMPLATE="$(pveam available --section system | awk '/debian-13-standard/ {print $2}' | sort -V | tail -1)"
+TEMPLATE="$(pveam available --section system | awk '/debian-13-standard_.*_amd64/ {print $2}' | sort -V | tail -1)"
 [[ -n "$TEMPLATE" ]] || { echo "No debian-13-standard template found." >&2; exit 1; }
 pveam list local | grep -q "$TEMPLATE" || pveam download local "$TEMPLATE"
 
