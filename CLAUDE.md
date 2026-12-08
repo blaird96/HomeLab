@@ -30,7 +30,7 @@ Antigravity) on his own subscriptions. `inventory.yaml` is the source of truth;
 | pve01 | Proxmox VE 9.3 (ThinkCentre M920q) | 10.10.10.10 | MGMT | NIC is **`nic0`** (Proxmox 9 naming). Storage is **ext4/LVM** (`local-lvm`), not ZFS |
 | CT 110 `apps` | Debian 13 LXC, Docker | 10.10.30.10 | LAB | 2 cores, 6 GB RAM, 100 GB disk |
 | CT 111 `monitor` | Debian 13 LXC, Uptime Kuma 2 (SQLite) | 10.10.10.11:3001 | MGMT | 1 core, 2 GB RAM, 16 GB disk |
-| VM 200 `agenthub` | Ubuntu 24.04 cloud image | 10.10.40.10 | AGENTS | 4 cores, 8 GB RAM, 80 GB disk. User `brendan`. pwsh 7.7, codex, claude, agy installed |
+| VM 200 `agenthub` | Ubuntu 24.04 cloud image | 10.10.40.10 | AGENTS | 4 cores, 8 GB RAM, 80 GB disk. User `brendan`. pwsh 7.7, codex, claude, agy in `~/.local/bin`, all signed in. Snapshot: `signed-in` (2026-12-08) |
 
 ## Networks
 
@@ -108,29 +108,25 @@ ONT → fw01 igc0 directly
   Secure Boot if that fails.
 - **The OPNsense rules editor is the newer MVC version.** A rule that covers several interfaces
   becomes a *floating* rule. Order among the floating rules matters.
+- **The AgentHub CLIs live in `~/.local/bin`**, which is only on PATH in a login shell. Over SSH
+  use `bash -lc "..."`, or the commands look missing.
 - **The Easy Smart switch** saves changes when you apply them. It falls back to 192.168.0.1 when no
   DHCP server answers.
 
 ## Open items
 
-1. **AgentHub sign-in.** Reboot the VM (a new kernel is pending), then run `codex login --device-auth`,
-   `claude` and `agy`. Then snapshot it from a PC:
-   ```
-   ssh root@10.10.10.10 "qm snapshot 200 clean --description 'fresh install + CLIs signed in'"
-   ```
-   `qm` only runs on pve01.
-2. **Cutover** (runbook final stage), then re-enable the WAN block options.
-3. **WireGuard** on 51820/udp, 10.10.99.1/24, plus DDNS.
-4. **NUT UPS monitoring:** pve01 as netserver, OPNsense os-nut as netclient. Set real passwords on
+1. **Cutover** (runbook final stage), then re-enable the WAN block options.
+2. **WireGuard** on 51820/udp, 10.10.99.1/24, plus DDNS.
+3. **NUT UPS monitoring:** pve01 as netserver, OPNsense os-nut as netclient. Set real passwords on
    the hosts.
-5. **USB backup target** (`proxmox/backup-usb.sh`) and a backup schedule for the guests.
-6. **AgentHub PowerShell module:**
+4. **USB backup target** (`proxmox/backup-usb.sh`) and a backup schedule for the guests.
+5. **AgentHub PowerShell module:**
    - Lives in `~/agenthub/modules`, with `Invoke-Codex`, `Invoke-Claude` and an `agy` wrapper.
    - Script the official CLIs only. Anthropic's policy forbids putting subscription OAuth tokens into
      third-party tools.
-   - Codex: `codex exec`. Claude: `claude -p`.
-   - Antigravity's non-interactive flag is still unconfirmed. Check `agy --help`.
-7. Optional: a locale fix in the LXCs (`locale-gen en_US.UTF-8`) to silence perl warnings.
+   - Codex: `codex exec`. Claude: `claude -p`. Antigravity: `agy -p` (confirmed; also
+     `--output-format json|stream-json`, `--print-timeout`).
+6. Optional: a locale fix in the LXCs (`locale-gen en_US.UTF-8`) to silence perl warnings.
 
 ## Where things are
 
