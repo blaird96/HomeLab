@@ -36,6 +36,29 @@ if ! grep -q 'HOME/.local/bin' ~/.bashrc; then
 fi
 export PATH="$HOME/.local/bin:$PATH"
 
+echo "== Codex sandbox (bubblewrap + AppArmor userns profile)"
+# Ubuntu 24.04 sets kernel.apparmor_restrict_unprivileged_userns=1, so Codex's bwrap sandbox
+# fails ("loopback: Failed RTM_NEWADDR") and Codex can't run commands or edit files.
+# Grant userns to /usr/bin/bwrap only, instead of relaxing the kernel setting for everything.
+command -v bwrap >/dev/null || sudo apt-get install -y bubblewrap
+if [[ ! -f /etc/apparmor.d/bwrap ]]; then
+  sudo tee /etc/apparmor.d/bwrap >/dev/null <<'EOF'
+# Let bubblewrap (used by the Codex sandbox) create user namespaces.
+# Ubuntu 24.04 blocks this for unprivileged processes by default
+# (kernel.apparmor_restrict_unprivileged_userns=1). Managed by HomeLab bootstrap.sh.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+
+  include if exists <local/bwrap>
+}
+EOF
+  sudo apparmor_parser -r /etc/apparmor.d/bwrap
+fi
+bwrap --ro-bind / / --unshare-net --dev /dev true && echo "  bwrap sandbox OK"
+
 echo "== Workspace"
 mkdir -p ~/agenthub/{workspace,logs,modules}
 
@@ -54,4 +77,7 @@ Next, sign in to each CLI (one time per VM):
 
 Then, from the Proxmox host, snapshot the clean state:
   qm snapshot 200 clean --description "fresh install + CLIs, signed in"
+
+And from your PC, deploy the PowerShell module:
+  .\guests\agenthub\deploy-module.ps1
 EOF

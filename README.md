@@ -18,6 +18,8 @@ stage in order and points at the files below when you need them.
 | `guests/agenthub/create-vm.sh` | VM 200 from the Ubuntu 24.04 cloud image | pve01 (root) |
 | `guests/agenthub/user-data.yaml` | cloud-init: user, SSH key, base packages | VM 200 |
 | `guests/agenthub/bootstrap.sh` | pwsh 7, Codex, Claude Code, Antigravity CLIs | VM 200 (user) |
+| `guests/agenthub/modules/AgentHub/` | PowerShell module: `Invoke-Codex`, `Invoke-Claude`, `Invoke-Agy`, `Invoke-Agent` | VM 200 (user) |
+| `guests/agenthub/deploy-module.ps1` | Copies the module and pwsh profile to VM 200 | your PC |
 
 ## Rules for this repo
 

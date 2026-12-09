@@ -9,3 +9,6 @@
 *.conf      text eol=lf
 *.users     text eol=lf
 interfaces  text eol=lf
+*.ps1       text eol=lf
+*.psm1      text eol=lf
+*.psd1      text eol=lf

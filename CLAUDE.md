@@ -110,6 +110,20 @@ ONT → fw01 igc0 directly
   becomes a *floating* rule. Order among the floating rules matters.
 - **The AgentHub CLIs live in `~/.local/bin`**, which is only on PATH in a login shell. Over SSH
   use `bash -lc "..."`, or the commands look missing.
+- **Codex's sandbox needs an AppArmor profile on Ubuntu 24.04.** The kernel sets
+  `apparmor_restrict_unprivileged_userns=1`, so `bwrap` fails with `loopback: Failed RTM_NEWADDR` and
+  Codex can't run commands or edit files. `bootstrap.sh` installs `bubblewrap` and
+  `/etc/apparmor.d/bwrap`, which grants `userns` to `/usr/bin/bwrap` only.
+- **AgentHub PowerShell module** (`guests/agenthub/modules/AgentHub`, deployed with
+  `deploy-module.ps1`): `Invoke-Codex`, `Invoke-Claude`, `Invoke-Agy` and `Invoke-Agent` (parallel)
+  return objects (`Agent, Success, DurationSec, Response, Error, SessionId, Raw`…) and log JSONL to
+  `~/agenthub/logs`. It only starts the official CLIs; never put subscription OAuth tokens into
+  other tools (Anthropic policy).
+  - CLI quirks it handles: `codex exec --json` prints JSONL events; `claude -p` and `agy` take
+    `--output-format json`. **`agy -p` takes the prompt as its value**, so it is passed as
+    `-p=<prompt>`. agy exits 0 even on errors; check `status`.
+  - **agy has no read-only print mode.** Its default mode edits files; `--mode plan` writes a plan
+    instead of answering. Codex is read-only by default, Claude refuses edits unless `-AllowEdits`.
 - **The Easy Smart switch** saves changes when you apply them. It falls back to 192.168.0.1 when no
   DHCP server answers.
 
@@ -120,13 +134,7 @@ ONT → fw01 igc0 directly
 3. **NUT UPS monitoring:** pve01 as netserver, OPNsense os-nut as netclient. Set real passwords on
    the hosts.
 4. **USB backup target** (`proxmox/backup-usb.sh`) and a backup schedule for the guests.
-5. **AgentHub PowerShell module:**
-   - Lives in `~/agenthub/modules`, with `Invoke-Codex`, `Invoke-Claude` and an `agy` wrapper.
-   - Script the official CLIs only. Anthropic's policy forbids putting subscription OAuth tokens into
-     third-party tools.
-   - Codex: `codex exec`. Claude: `claude -p`. Antigravity: `agy -p` (confirmed; also
-     `--output-format json|stream-json`, `--print-timeout`).
-6. Optional: a locale fix in the LXCs (`locale-gen en_US.UTF-8`) to silence perl warnings.
+5. Optional: a locale fix in the LXCs (`locale-gen en_US.UTF-8`) to silence perl warnings.
 
 ## Where things are
 
@@ -136,7 +144,7 @@ ONT → fw01 igc0 directly
 | `docs/runbook.md` | Build stages 0–5, validation, recovery |
 | `proxmox/` | `interfaces`, `post-install.sh`, `backup-usb.sh`, `nut/` |
 | `guests/create-lxc.sh` | Creates CT 110 and CT 111 (idempotent) |
-| `guests/agenthub/` | `create-vm.sh`, `user-data.yaml` (template), `bootstrap.sh` |
+| `guests/agenthub/` | `create-vm.sh`, `user-data.yaml` (template), `bootstrap.sh`, `profile.ps1`, `deploy-module.ps1`, `modules/AgentHub/` |
 
 Clones: desktop `C:\Users\blair\Workspace\HomeLab\HomeLab`, laptop `~\Documents\HomeLab`.
 The GitHub repo is `blaird96/HomeLab` (private).

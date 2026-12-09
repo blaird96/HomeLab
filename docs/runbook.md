@@ -216,6 +216,12 @@ Staging setup: S13 **port 1 (WAN)** → a Verizon router LAN port. S13 **port 2 
    CLI (`agy`) is the replacement for Google AI Pro/Ultra plans.
 5. **Snapshot:** `# qm snapshot 200 clean --description "fresh + CLIs signed in"`.
    Roll back any time with `qm rollback 200 clean`.
+6. **PowerShell module** (from your PC, in the repo folder):
+   ```powershell
+   .\guests\agenthub\deploy-module.ps1
+   ```
+   Then in `pwsh` on the VM: `Invoke-Agent 'Reply with PONG'` should print one
+   successful row each for codex, claude and agy. Logs go to `~/agenthub/logs/*.jsonl`.
 6. **Monitoring:** open `http://10.10.10.11:3001`, create the admin account, add
    ping checks for fw01, sw01, pve01, apps, agenthub, and an HTTP check for
    `https://10.10.10.10:8006`.
